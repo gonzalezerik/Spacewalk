@@ -1,0 +1,18 @@
+{
+  "session": {
+    "type": "skydive",
+    "computer": {
+      "platform": "macos",
+      "command_extensions": ["hangup"],
+      "drawing": {"supported": ["ink", "annotations.clear"]},
+      "reasoning_effort": "low",
+      "timing": {
+        "sleep_mode": "relative",
+        "client_monotonic": true,
+        "client_action_freshness": true
+      }
+    },
+    "context": "You are controlling a Linux desktop. Answer questions with visible text1 ink."
+  },
+  "transport": {"type": "webrtc", "dcid": 0, "sdp": "<gathered offer>"}
+}

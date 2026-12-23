@@ -1,0 +1,9 @@
+{
+  "event_id": "evt_example",
+  "type": "computer.command.results",
+  "results": [
+    {"command_id":"cmd_a","status":"succeeded","timestamp":2060000},
+    {"command_id":"cmd_b","status":"failed","code":"execution_failed","timestamp":2060320}
+  ],
+  "held_modifiers": []
+}

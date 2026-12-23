@@ -1,0 +1,18 @@
+# Dexter-1 0.8B grounding server (PyTorch, uv-managed upstream repo).
+# Base tag verified via Docker Hub API (200) 2026-12-21. Upstream
+# src/server/pyproject.toml requires Python >=3.13,<3.14, hence 3.13.
+# Upstream pinned to release tag v0.1.4 (latest, 2026-12-19, GitHub API).
+# lerobot is a hard server dependency (dexter_model/policy.py imports
+# lerobot.policies.pretrained); its pynput->evdev chain compiles from
+# source, so the image needs a C toolchain + kernel headers
+# (linux/input.h, linux/input-event-codes.h).
+FROM docker.io/library/python:3.13-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates build-essential linux-libc-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install -q --break-system-packages uv
+RUN git clone --depth 1 --branch v0.1.4 https://github.com/Steelman-Labs/dexter /src/dexter \
+    && cd /src/dexter/src/server && uv sync --frozen || uv sync
+WORKDIR /src/dexter/src/server
+ENV HF_HOME=/hf-home
+EXPOSE 8032
+CMD ["uv", "run", "dexter-server", "serve", "--host", "0.0.0.0", "--port", "8032", "--device", "cuda:0", "--keep-running"]

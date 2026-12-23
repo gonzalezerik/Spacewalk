@@ -1,0 +1,1 @@
+{"answers":[{"type":"choice","name":null,"choice":"allow","probabilities":[{"value":"allow","probability":0.98},{"value":"confirm","probability":0.01},{"value":"block","probability":0.01}],"confidence":0.98}]}

@@ -1,0 +1,249 @@
+# Changelog
+
+All notable changes to Freefall are documented in this file.
+
+## [0.14.0]
+
+### Added
+- Planner speed settings: `[planner].reasoning_effort` and `service_tier`, also `--planner-reasoning-effort`, `--planner-service-tier` and **Settings → Planner → Effort / Fast**. `fast` requests Codex priority processing, which made planner turns about a quarter faster in testing and uses more quota.
+- `xhigh` Skydive reasoning effort on desktop and Android, now accepted by the service.
+
+## [0.13.3]
+
+### Fixed
+- The native desktop peer now connects when Skydive is reachable only through its passive TCP candidates, instead of staying in ICE checking until the session deadline. `freefall-rtc` moved to webrtc 0.21.4, which dials passive ICE-TCP candidates directly; the private webrtc-sctp patch is no longer needed. Android already used TCP candidates and is unchanged.
+
+## [0.13.2]
+
+### Added
+- Opt-in ICE-TCP for the native peer through a local HTTP CONNECT proxy, configured with `--rtc-http-proxy`, `FREEFALL_RTC_HTTP_PROXY` or `rtc_http_proxy` in `config.toml` (preserved by bar Settings). A clean tunnel close now ends the session gracefully instead of failing.
+
+### Fixed
+- Stopped sending the stale pinned `oai-client-version` header on every platform (Linux, Windows, macOS and Android), which the Skydive offer endpoint now rejects with HTTP 403. Clients identify as `Freefall/<version> (<os>) SkydiveEvents/1`.
+- Kept update checks working past the anonymous GitHub API rate limit: requests use `GH_TOKEN`/`GITHUB_TOKEN` when set, fall back to the `releases/latest` redirect and the release's `SHA256SUMS`, and rate-limit errors now say so with a wait time instead of a bare HTTP 403.
+
+## [0.13.1]
+
+### Improved
+- Clarified missing-credential errors so they lead with Freefall's built-in ChatGPT sign-in (`freefall --login` / in-bar **Sign in**) and note that the `codex` CLI is not required.
+- Added a pre-flight CLI auth check before spawning media workers that fails fast when non-interactive and offers an interactive `Sign in with ChatGPT now? [Y/n]` prompt on terminals.
+- Marked `codex` as optional (`(not installed; optional — use \`freefall --login\`)`) in `--probe` / `--doctor` tool diagnostics.
+
+## [0.13.0]
+
+### Added
+- Built-in auto-update support (`--check-update`, `--update`, `--no-auto-update`, and `auto_update` in `config.toml`) with automatic background checks on startup and every 6 hours, an in-bar update banner, system tray menu entry, and **Settings → General → Updates** controls.
+- Verified (`SHA256SUMS`) one-click in-place silent upgrades and automatic relaunch for Freefall's Windows Inno Setup installer (`Freefall-*-x86_64-setup.exe`) and Linux AppImage builds.
+- Enhanced the Windows Inno Setup installer with `/WAITPID` handoff, `/RESTARTFREEFALL=1` silent relaunch support, and an optional **Launch Freefall automatically when signing in to Windows** task.
+
+### Fixed
+- Enabled system clipboard paste and copy across all desktop control bar targets, including Windows.
+
+## [0.12.9]
+
+### Fixed
+- Android Shizuku screen control now automatically reconnects `UiAutomation` and restarts Freefall's helper on pre-dispatch tap or capture failures (without duplicating input), distinguishes stopped Shizuku from helper crashes/timeouts, shows HUD stop notices over target apps, and offers one-tap **Restart helper** / **Open Shizuku** recovery actions.
+- Hardened Windows native bar dragging, transparent corner rendering, output pipe handling, headless browser startup retries, and failure-only ICE diagnostics.
+
+### Added
+- Opt-in headless Chromium peer support for the desktop native bar.
+
+## [0.12.8]
+
+### Changed
+- Removed Android voice barge-in and its VoIP echo-cancellation fallback. Android listening sessions now always use voice-recognition capture and pause the microphone while spoken replies play.
+
+## [0.12.7]
+
+### Fixed
+- Android listening sessions use voice-recognition capture without hardware echo cancellation by default so other audio playback stays clean while Freefall is active. Speakerphone barge-in (`Always`) keeps echo cancellation when enabled.
+- Spoken Android replies request transient ducking audio focus while speaking and release it afterward, and assistant chimes render at 48 kHz.
+
+## [0.12.6]
+
+### Fixed
+- Hold the Bluetooth headset button and choose Freefall → Always. Android saves this separately from the Power gesture.
+- Optional Nearby devices access on Android 17 and later helps Freefall select the headset mic.
+- Virtual sessions start on a searchable Apps grid even when a locked Pixel only shows wallpaper. Home returns to Apps.
+- Assistant controls stay clear of the taskbar on unfolded phones.
+
+## [0.12.5]
+
+### Fixed
+- Windows DXGI capture supports HDR desktops. Sharing all monitors reuses buffers and includes the cursor.
+- Windows keeps modifiers held across multi-step drags and reports ambiguous monitor names and failed overlay previews.
+- Windows label speech uses SAPI directly on the selected speaker. Wake listening supports more microphone formats.
+
+### Added
+- On Windows, `computer.inspect` reports the foreground window class and executable name when available.
+
+## [0.12.4]
+
+### Added
+- The Android voice assistant plays a rising chime when it starts listening and a falling chime when the session ends.
+
+## [0.12.3]
+
+### Changed
+- Android locked use and automatic notification summaries are separate opt-ins in Settings → Voice assistant. Anyone who invokes Freefall while locked can use your apps and hear replies.
+- Interrupt opens a fresh conversation on the same display, drops queued commands and preserves mute.
+
+### Fixed
+- Android voice startup has a 20-second deadline and checks microphone access. Freefall no longer powers off physical panels.
+- Freefall waits for a usable WebRTC address when Android reports that network discovery finished too early.
+- The assistant handles the keyguard launch callback, reports setup problems and keeps its controls accessible on narrow screens.
+- Stale display requests, callbacks and cached frames can no longer take over a new session or satisfy a post-input frame check.
+- Headphone interruptions use the selected audio route. Speech failures and missing playback callbacks release the microphone gate.
+- Notification actions that require authentication are blocked while the phone is locked.
+
+## [0.12.2]
+
+### Added
+- Enabled `--list-displays` on Windows to list active monitors for `--monitors`.
+
+### Changed
+- Single-monitor Windows native WebRTC capture now emits raw RGB frames directly without an unnecessary JPEG encode/decode round-trip, and reconciles monitor geometry on display changes so capture and pointer alignment stay in sync.
+
+### Fixed
+- Windows `computer.press`, `computer.hotkey`, and `computer.hold` now map US ASCII characters to explicit Windows virtual keys (with Shift for shifted symbols), fixing shifted chords like `Ctrl++`, shortcuts on non-Latin keyboard layouts, unmodified Space/ASCII key presses, and OEM punctuation key holds.
+- Windows `computer.scroll` now moves to positional `(x, y)` coordinates without treating positional `y` as vertical scroll delta, `computer.drag` applies held modifiers, `computer.hold` honors button coordinates, and failed cleanup releases clear stale held mouse buttons with clearer UIPI error hints.
+- Windows local readback (`--speak-labels`) now sets UTF-8 stdin encoding and uses `SAPI.SpVoice` COM so non-ASCII labels and PowerShell 7 (`pwsh`) both work.
+- Windows WASAPI speaker playback and wake chimes now support all `cpal` sample formats (`F32`, `F64`, `I16`, `U16`, `I24`, `I32`, `I64`, `U8`).
+
+## [0.12.1]
+
+### Fixed
+- Windows `computer.hold` and `computer.release` now accept the `character` field, track held keys so repeated holds and single-key releases work, keep `button` holds separate from arrow keys, and release held keys on errors and session reset.
+
+## [0.12.0]
+
+### Added
+- Dedicated Android **Voice assistant** settings sub-page organizing Digital assistant setup, Notification access, Unrestricted battery (Doze) status, hands-free virtual display mode, normal-session TTS, and interruption controls.
+- Soft **Interrupt** action (without closing the session) available via re-triggering Android's assistant gesture, the lock-screen assistant card, the in-app active bar, and the ongoing notification—immediately stopping TTS and aborting remaining queued inputs in the current batch.
+- Configurable **Voice barge-in** (`Off` / `Headphones` [default] / `Always (beta)`) so talking over Freefall on Bluetooth, wired, or USB headphones cuts off TTS immediately while keeping the phone speaker echo-gated by default.
+
+### Fixed
+- Hardened Android session startup, teardown, and sleep reliability: added timeouts to foreground service promotion and session shutdown so cancelled or stalled sessions cannot stay stuck active, switched Skydive signaling to non-blocking OkHttp `enqueue`, failed fast on WebRTC `ICE FAILED`, recovered from dead Shizuku binders, and powered off all physical panels on foldable devices when running headless.
+
+## [0.11.1]
+
+### Fixed
+- Kept the Android Digital Assistant overlay card visible when waking DisplayGroup 0 out of Doze for the offscreen virtual display, ignoring the transient `ACTION_CLOSE_SYSTEM_DIALOGS` broadcast from `DreamController` during startup while preserving normal Home/system-dialog dismissal.
+- Hardened X11 diagram label box detection, erasure, and reply gating when floating replies are enabled.
+
+## [0.11.0]
+
+### Added
+- Dedicated Android **Voice assistant mode** (triggered automatically as Android's Digital Assistant—locked or unlocked—or via the **Voice assistant** button in Freefall) that always runs on the offscreen virtual display with live microphone and TTS reply readback without changing your normal Screen Share settings.
+- Virtual-display notification access via Android `NotificationListenerService` (**Settings → Voice & Assistant → Notification access**): passes active notification summaries into virtual-display sessions and launches a live `Notifications` panel onto the virtual display via `@ff notifications` or the preview **Notifs** button (with Open, quick actions, and Dismiss).
+
+## [0.10.0]
+
+### Added
+- Live interactive virtual-display preview in the Android app (with tap/swipe pass-through, Back/Home buttons, and fullscreen expand) that automatically pauses preview copies when backgrounded or locked.
+- Android Digital Assistant registration (`VoiceInteractionService`, `RecognitionService`, and `ACTION_ASSIST`/`ACTION_VOICE_ASSIST`), including keyguard/lock-screen activation and a **Settings → Voice & Assistant** shortcut.
+- On-device text-to-speech readout for Skydive replies (**Off** / **When locked** / **Always**, defaulting to **When locked**) with automatic microphone gating while speaking to prevent echo loops.
+
+## [0.9.1]
+
+### Fixed
+- Fixed Android launch crash (`StackOverflowError`) when Shizuku is already running: broke the circular lazy initialization between `shizukuHost` and `controller` in `FreefallApplication` and guarded `ShizukuControlHost` against synchronous sticky binder callbacks during construction.
+
+## [0.9.0]
+
+### Added
+- Opt-in Android **Virtual display (experimental)** mode (**Settings → Screen Control**, API 33+ with Shizuku): runs Skydive on a private offscreen virtual display with access to your real apps and data, staying active even while the phone is locked with its physical screen off.
+
+## [0.8.1]
+
+### Fixed
+- Fixed Hyprland pointer clicks on hyprlang and Lua configs: detect `hyprctl dispatch` success strictly on `"ok"` (falling back to `movecursor` on hyprlang while preserving Lua `hl.dsp.*` dispatchers and diagnostics) and sync output-scoped `zwlr_virtual_pointer_v1` motion with seat cursor warps across single- and multi-monitor setups.
+
+## [0.8.0]
+
+### Added
+- Named desktop accounts on Linux and Windows using native ChatGPT OAuth (**Settings → Account** and `--account NAME`), preserving single-account `auth.json` compatibility.
+- Opt-in inactivity auto-disconnect for native `--bar` sessions (`--idle-timeout SECONDS`) using local Earshot speech detection on existing RTC streams, bar input, messages, and Skydive actions.
+
+## [0.7.4]
+
+### Changed
+- Sped up CI and Release pipelines: moved patched `webrtc-sctp` outside the workspace root with deterministic timestamps for Cargo cache reuse, unified CI onto shared release dependency caches, switched Android CI/Release to `gradle/actions/setup-gradle`, added path filtering for fast docs/metadata runs, and moved Linux releases into an `ubuntu:22.04` container on `ubuntu-24.04` with PipeWire caching.
+
+## [0.7.3]
+
+### Fixed
+- Fixed Android **Allow Shizuku** flow: surfaced Shizuku status and failure messages instead of silently dropping them, replaced stale pending permission requests on retry, failed pending permission on binder death, added a timeout to helper binding, checked `pingBinder()` before hardcoded package detection (supporting Sui and Shizuku forks), added **Open Shizuku** actions, and wrapped screen-control buttons in `FlowRow` so **Allow Shizuku** stays usable on narrow screens.
+
+## [0.7.2]
+
+### Fixed
+- Disabled external Maven version-check lint rules (`AndroidGradlePluginVersion`, `GradleDependency`, `NewerVersionAvailable`) in Android `build.gradle.kts` so new upstream library releases no longer break reproducible CI and release builds.
+
+## [0.7.1]
+
+### Fixed
+- Regenerated Fastlane Android changelogs with `scripts/fdroid/changelogs.py` so Android CI passes.
+- Split F-Droid GitHub Pages build and deploy into separate workflow jobs to avoid artifact propagation races in `actions/deploy-pages`.
+
+## [0.7.0]
+
+### Added
+- X11 RandR multi-display selection (`--list-displays`, `--monitors` / `--display` for `primary`, connector name, index, or `all`), expanded-bar display selector, and unified RandR geometry across capture, ink, pointer mapping, and focus checks.
+- X11 fail-closed input guards: rejects out-of-frame coordinates, inter-monitor gaps, and input directed at the Freefall bar (`WM_CLASS = freefall-bar`), and ends the session while releasing held inputs if the RandR display layout changes.
+- X11 click-through floating reply captions and safety notices on a chosen display, with a draggable logo handle and **Replies** controls for display, placement, text size, and auto-hide.
+- Opt-in X11 bar pinning (**Settings → General → Keep on top** on window managers advertising `_NET_WM_STATE_ABOVE`) and cross-platform **Save bar defaults** to persist current monitor selection, Mic, Wake, and Overlay into `config.toml`.
+
+## [0.6.0]
+
+### Added
+- Native Umbriel Wayland compositor support: peercred-verified `UMBRIEL_SOCKET` detection, `umbriel outputs --json` monitor discovery with `--monitors` support (`focused`, `all`, or output selector), `freefall-wayland` virtual pointer/keyboard input, `grim` capture, `wlr-layer-shell` click-through ink overlay, `umbriel focused-window --json` inspection, and workspace/`show_desktop` hotkeys.
+- Noctalia desktop shell launcher support (`noctalia msg panel-open launcher`) for `spotlight` hotkeys on Wayland, plus `UMBRIEL_SOCKET`, `umbriel`, and `noctalia` diagnostics in `--probe`.
+
+## [0.5.0]
+
+### Added
+- Parent-directed planner: typed goals route through a tool-using planner that issues acknowledged directives to Skydive, collects progress reports, and holds the operator during corrections and human decisions.
+- Dedicated planner session pane, text input by default in planner sessions, and live review-timing changes from the bar, Chrome, or the terminal.
+
+### Fixed
+- Wake-word microphone status and samples are now delivered in order on Linux, so recovery resets no longer race stale samples from a disconnected device.
+
+## [0.4.2]
+
+### Fixed
+- Fixed Linux release packaging metadata validation on Ubuntu 22.04 (`desktop-file-validate` and `appstreamcli`).
+- Fixed Windows single-instance named-pipe reacquisition race and Unix runtime-dir test gating.
+- Pinned Linux CI to `ubuntu-24.04` and removed broken preinstalled Microsoft APT sources.
+
+## [0.4.1]
+
+### Added
+- Automatic AUR `freefall-bin` publishing on release with namcap-aligned `PKGBUILD`.
+
+### Fixed
+- Fixed Windows clippy/compilation after multi-monitor and raw-RGB merges (`encode_rgba` cfg gate, `prefs.monitors` preview option, and WASAPI capture stream lints).
+- Fixed Linux formatting and unit tests for bar width, wake-word device fallback cancellation, and `codex app-server` `ETXTBSY` spawn retries.
+
+## [0.4.0]
+
+### Added
+- Native cross-platform OAuth sign-in and in-bar Account status/sign-in flow.
+- Cross-platform single-instance guard, desktop system tray integration, and remembered floating bar window position.
+- Audio device pickers for microphone and speaker, plus cross-platform audio hot-plug and stream recovery.
+- Interactive `computer.confirm` approval prompts in `--bar`, `--interactive`, and `--ui`.
+- Floating bar upgrades: transient session-scoped context drawer, live overlay visibility toggle, real-time mic level meter, and in-bar Diagnostics (Doctor) tab with copyable session log.
+- Windows upgrades: WASAPI loopback for `--system-audio` with `MicPriority` VAD, multi-monitor selection (`--monitors all` and virtual-desktop input), DXGI/GDI cursor-composited capture, persistent layered overlay, and static CRT / Inno Setup installer / Scoop & WinGet manifests.
+- Native RTC raw RGB frame transport fast-path with static-frame caching.
+- Android `@ff` pinch-to-zoom gestures via Shizuku.
+
+## [0.3.1]
+
+### Added
+- Standalone on-device Android app (`android/`, `io.github.colonelpanic8.freefall`) with native Android WebRTC H.264/Opus streaming, ChatGPT device-code login, Shizuku `UserService` and Portal screen control, and a two-window Skydive overlay (click-through ink, callout cards, tap/swipe feedback, and draggable floating HUD pill with long-press Controls page).
+- Self-hosted F-Droid repository publishing (`https://colonelpanic8.github.io/freefall/fdroid/repo`) and signed `freefall.apk` GitHub release artifacts.
+
+## [0.3.0]
+
+### Added
+- XDG `config.toml` support, auto-saving desktop bar Settings menu, Niri support, X11 click-through ink overlay, and opt-in Linux system audio capture.

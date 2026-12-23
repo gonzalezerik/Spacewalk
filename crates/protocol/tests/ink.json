@@ -1,0 +1,5 @@
+[
+  {"type":"computer.ink","tool":"text1","points":["450,190"],"color":"blue","size":32,"text":"Saturn"},
+  {"type":"computer.ink","tool":"pen","points":["684,475","991,475","991,602","684,602","684,475"],"color":"cyan","size":6},
+  {"type":"computer.ink","tool":"eraser","points":["680,450","806,450"],"size":50}
+]

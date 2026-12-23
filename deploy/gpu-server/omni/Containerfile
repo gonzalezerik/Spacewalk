@@ -1,0 +1,39 @@
+# MiniCPM-o 4.5 Q4_K_M duplex via llama.cpp-omni llama-omni-server.
+# Build/runtime tags verified via Docker Hub API (200) 2026-12-21.
+# Upstream pinned to main @ a64932ec615e1463158129feaf2f0752d0c07a2e
+# (GitHub API, 2026-12-21; current main tip). Full clone so the pin
+# stays fetchable after main moves on. No upstream commit fixes the
+# Linux build (commit search for F_NOCACHE: 0 hits), so
+# patches/linux-fnocache.patch guards the two macOS-only fcntl()
+# F_NOCACHE call sites with #ifdef __APPLE__ and falls back to
+# posix_fadvise(POSIX_FADV_DONTNEED) on Linux. Re-check upstream and
+# drop the patch when a fixed commit lands.
+# -DCMAKE_CUDA_ARCHITECTURES=86: target the RTX 3090 (sm_86); no GPU
+# is visible at build time, so nvcc would otherwise default its arch.
+# No libcuda.so at build time (GPU-less build container), so driver-API
+# symbols (cuMem*) would fail the link. Follow upstream llama.cpp
+# .devops/cuda.Dockerfile exactly: no stubs, just
+#   cmake -B build -DGGML_NATIVE=OFF -DGGML_CUDA=ON -DGGML_BACKEND_DL=ON ... -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-shlib-undefined .
+# The runtime stage gets the real libcuda from CDI (--device
+# nvidia.com/gpu=2); nothing from /usr/local/cuda is copied here, so
+# no stub libcuda can shadow it.
+FROM docker.io/nvidia/cuda:12.8.1-devel-ubuntu24.04 AS build
+RUN apt-get update && apt-get install -y --no-install-recommends git cmake build-essential ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY patches/linux-fnocache.patch /patches/linux-fnocache.patch
+RUN git clone https://github.com/OpenBMB/llama.cpp-omni /src \
+    && git -C /src checkout a64932ec615e1463158129feaf2f0752d0c07a2e \
+    && git -C /src apply /patches/linux-fnocache.patch
+RUN cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86 -DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-shlib-undefined \
+    && cmake --build /build --target llama-omni-server --target llama-omni-cli -j"$(nproc)" \
+    && mkdir -p /build/lib && find /build -name '*.so*' -exec cp -P {} /build/lib/ \;
+
+FROM docker.io/nvidia/cuda:12.8.1-runtime-ubuntu24.04
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /build/bin/llama-omni-server /usr/local/bin/llama-omni-server
+COPY --from=build /build/lib/ /usr/local/lib/
+ENV LD_LIBRARY_PATH=/usr/local/lib
+EXPOSE 8034
+ENTRYPOINT ["llama-omni-server"]
+CMD ["--host", "0.0.0.0", "--port", "8034", "--model", "/models/MiniCPM-o-4_5-Q4_K_M.gguf", "-ngl", "99", "--ctx-size", "8192"]

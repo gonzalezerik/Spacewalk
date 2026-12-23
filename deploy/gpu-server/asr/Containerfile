@@ -1,0 +1,13 @@
+# Qwen3-ASR 1.7B + thin WebSocket wrapper.
+# Base tag verified via Docker Hub API (200) on 2026-12-21.
+FROM docker.io/library/python:3.12-slim-bookworm
+RUN pip install -q --break-system-packages torch --index-url https://download.pytorch.org/whl/cu128
+# accelerate is required for device_map="auto" (model card loading code);
+# pinned to the latest verified on PyPI (2026-12-21).
+RUN pip install -q --break-system-packages "transformers>=5.13.0" "accelerate==1.16.0" fastapi uvicorn "websockets>=12" numpy
+# Some kernels are compiled on first use.
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
+COPY asr_server.py /app/asr_server.py
+WORKDIR /app
+EXPOSE 8035
+CMD ["python", "asr_server.py", "--model", "/models", "--port", "8035"]

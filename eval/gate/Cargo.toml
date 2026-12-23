@@ -1,0 +1,15 @@
+[package]
+name = "gate-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+brain = { path = "../../crates/brain" }
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+
+[[bin]]
+name = "gate-cli"
+path = "gate-cli.rs"

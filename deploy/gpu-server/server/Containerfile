@@ -1,0 +1,15 @@
+# Spacewalk server (release build).
+# Build context is a staging copy of the repo root (Cargo.toml, Cargo.lock,
+# crates/) prepared by run.sh - not the working tree, so target/ and
+# unrelated files never enter the build context.
+# Toolchain mirrors the repo-root Containerfile (rust:1.94.0 + pkg-config,
+# libopus-dev, clang, cmake, libssl-dev, espeak-ng); the release build
+# needs the same native deps (webrtc-rs/opus, espeak only for tests).
+FROM docker.io/library/rust:1.94.0
+RUN apt-get -o APT::Sandbox::User=root update && apt-get -o APT::Sandbox::User=root install -y --no-install-recommends pkg-config libopus-dev clang cmake libssl-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+COPY eval ./eval
+RUN cargo build --release --locked -p spacewalk-server
+CMD ["./target/release/spacewalk-server", "--config", "/config/spacewalk.toml"]

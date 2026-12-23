@@ -1,0 +1,47 @@
+listen = "127.0.0.1:8080"
+auth = "none"
+brain = "model"
+planner_endpoint = "http://127.0.0.1:18013/v1"
+planner_model = "qwen4"
+planner_enable_thinking = false
+max_steps = 12
+gate = true
+
+[models]
+decision_model = "/models"
+
+[models.decision]
+enabled = true
+endpoint = "http://127.0.0.1:18031"
+timeout_ms = 10000
+
+[models.grounder]
+enabled = true
+endpoint = "ws://127.0.0.1:18032/ws"
+timeout_ms = 30000
+
+[models.stt]
+enabled = true
+endpoint = "ws://127.0.0.1:18035/ws"
+timeout_ms = 10000
+
+[models.tts]
+enabled = true
+endpoint = "http://127.0.0.1:18033"
+timeout_ms = 30000
+
+[models.perception]
+# Enable only after these two paths map to the same shared files.
+enabled = false
+endpoint = "http://127.0.0.1:18034"
+timeout_ms = 120000
+local_media_dir = "/work/omni-media"
+remote_media_dir = "/out"
+model_dir = "/models"
+
+[models.live]
+# One model that follows the video, plans, and aims. Replaces the planner,
+# grounder, and perception services, so disable those two when enabling it.
+enabled = false
+endpoint = "http://127.0.0.1:18036"
+timeout_ms = 30000

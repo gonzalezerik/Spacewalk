@@ -1,0 +1,5 @@
+/target
+/omni-media/
+
+__pycache__/
+*.pyc

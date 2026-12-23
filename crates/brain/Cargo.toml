@@ -1,0 +1,31 @@
+[package]
+name = "brain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+protocol = { path = "../protocol" }
+anyhow.workspace = true
+async-trait.workspace = true
+base64 = "0.22"
+fast_image_resize = "5"
+jpeg-encoder = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+
+tokio.workspace = true
+futures-util = { version = "0.3", features = ["sink"] }
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
+rmp-serde = "1"
+serde_bytes = "0.11"
+hound = "3.5"
+png = "0.18"
+usvg = { version = "0.51", default-features = false, features = ["text"] }
+geo = "0.34.0"
+boa_engine = "0.22.0"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+axum = { version = "0.8", features = ["ws"] }

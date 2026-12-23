@@ -1,0 +1,10 @@
+listen = "127.0.0.1:8080"
+route = "/realtime/sd"
+auth = "none"
+# For static bearer authentication: auth = "token" and token = "local-token".
+brain = "model"
+planner_endpoint = "http://127.0.0.1:18013/v1"
+planner_model = "qwen4"
+planner_enable_thinking = false
+max_steps = 12
+gate = true

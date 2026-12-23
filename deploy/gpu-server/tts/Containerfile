@@ -1,0 +1,21 @@
+# Qwen3-TTS-12Hz-0.6B-CustomVoice + thin FastAPI wrapper (batch, per-utterance).
+# Base tag verified via Docker Hub API (200) on 2026-12-21.
+# torch + torchaudio pinned to the SAME version from the cu130 index:
+# qwen-tts imports torchaudio, and an unpinned install pulled a
+# CUDA 13 torchaudio against a CUDA 12.8 torch (libcudart.so.13
+# missing). torchaudio tops out at 2.11.0 on the cu130 index,
+# so both are pinned to 2.11.0+cu130 (needs a driver with CUDA 13).
+# faster-qwen3-tts captures the model as CUDA graphs and streams. transformers
+# is held at 5.15.1: 5.24 breaks the speech tokenizer. The sox
+# dependency needs the sox binary (apt sox + libsox-fmt-all).
+# CustomVoice (not Base): only CustomVoice supports
+# generate_custom_voice with a default speaker.
+FROM docker.io/library/python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends sox libsox-fmt-all \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install -q --break-system-packages "torch==2.11.0+cu130" "torchaudio==2.11.0+cu130" --index-url https://download.pytorch.org/whl/cu130
+RUN pip install -q --break-system-packages "faster-qwen3-tts==0.5.4" "transformers==5.15.1" fastapi uvicorn soundfile
+COPY tts_server.py /app/tts_server.py
+WORKDIR /app
+EXPOSE 8033
+CMD ["python", "tts_server.py", "--model", "/models", "--port", "8033"]
